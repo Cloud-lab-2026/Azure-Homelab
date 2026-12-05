@@ -1,0 +1,7 @@
+subscription_id = "REPLACE_WITH_AZURE_SUBSCRIPTION_UUID"
+owner           = "student01"
+lab_name        = "security-lab-student01"
+location        = "northcentralus"
+# Example only. Replace with YOUR trusted public IP/32 before enabling management.
+# admin_cidrs = ["203.0.113.10/32"]
+admin_cidrs = []
