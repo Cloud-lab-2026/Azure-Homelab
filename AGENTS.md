@@ -33,3 +33,7 @@ The user has requested no pushes until explicitly authorized. Keep subsequent ch
 ## Compute requirements
 
 Maintain one Server 2019/2022/2025 each, three Rocky Linux 9 VMs, and the approved external jump host. Azure jump is Windows 11 with eligibility confirmation; AWS jump is Windows Server 2022 per user decision. Only external is dual-stack. Preserve network source restrictions (SSH/RDP from jump only) and trusted IPv4/IPv6 admin RDP rules. Keep lifecycle commands documented in docs/compute.md. Azure stop-release deletes only jump public IPs through a reviewed Terraform plan; AWS uses auto-assigned IPv4 released on stop. No automatic cloud deployment or push is authorized by documentation maintenance.
+
+## Optional remote access
+
+Keep the optional Linux bastion as documentation only unless provisioning is explicitly requested. Its private IP ends in `.0.11`; the Windows jump remains `.0.10`. Optional WireGuard and site-to-site rules live in networking and default off. Azure remains 172.16.0.0/16 and AWS is 172.17.0.0/16. Keep all access procedures in docs/remote-access.md. The site link uses preserved source addresses, not SNAT, and permits remote jump-host SSH/RDP only. No push or cloud apply is authorized.

@@ -15,18 +15,9 @@ The network is a prerequisite, but no compute root depends on another compute ro
 
 Each compute root reads `../../networking/terraform.tfstate` through `terraform_remote_state`. Run commands from this repository root with `-chdir` as shown. For a relocated state file, set the root's `network_state_path` to its absolute path. For a remote backend, explicitly adapt the data source rather than pretending a local state copy is current. Read access to a state file exposes its full contents; secure all states. Account/region/tags come from networking, so this build does not silently choose another account.
 
-## Network and access behavior
+## Remote access
 
-- Jump host private IPv4: `172.16.0.10`.
-- Windows Server addresses: `172.16.20.19`, `.22`, `.25` for 2019/2022/2025.
-- Rocky addresses: `172.16.10.11`, `.12`, `.13`.
-- Jump host to Linux: TCP 22. Jump host to Windows: TCP 3389. Use **private IPv4** for these connections.
-- Inbound jump-host RDP is restricted to networking's `admin_cidrs` (IPv4) and `admin_ipv6_cidrs` (IPv6). At least one trusted range is required for a public jump host. Neither `0.0.0.0/0` nor `::/0` is accepted. SSH server access into the jump host is not opened; it uses an SSH client.
-- Only external is dual-stack. Internal hosts have no attached public IPs and no IPv6 assignment. Their subnets explicitly opt into Azure default outbound access.
-- Azure gives the jump NIC a private IPv6 from `fd00:172:16::/64` and maps it to a Standard public IPv6 resource. The VNet also has `fd00:172:16::/48`.
-- The jump host's IPv4/IPv6 must not be treated as stable addresses across a release/recreate. Connecting over IPv6 also requires an IPv6-capable administrator connection and a matching trusted IPv6 prefix.
-
-The jump-host compute stack provides public IPv4 and IPv6. No NAT Gateway is provisioned. A Windows desktop license is distinct from VM capacity: verify your Azure Windows 11 licensing or dev/test eligibility, then set `windows_client_license_confirmed = true`. The default false intentionally blocks deployment until you do so.
+See [remote access](remote-access.md) for addresses, credentials, Windows jump-host access, WireGuard, Tailscale and optional cross-cloud routing.
 
 ## 1. Prepare tools and credentials
 
@@ -36,15 +27,7 @@ The optional cross-platform lifecycle helper needs **Python 3.9+**: [Windows ins
 
 For public-key input, create an **RSA** key with `ssh-keygen -t rsa -b 3072 -f PATH_TO_NEW_KEY`. Choose a new filename and protect the private key; never overwrite an existing key. AWS Windows uses RSA to encrypt its generated Administrator password. Use separate keys for Windows password recovery and Rocky administration if desired. A key name in AWS is not the private key.
 
-To SSH *from the jump host*, generate the Rocky SSH key **on the jump host** and supply only its `.pub` contents to the Rocky stack before building it. For example, in jump-host PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
-ssh-keygen -t rsa -b 3072 -f "$HOME\.ssh\lab-rocky"
-Get-Content "$HOME\.ssh\lab-rocky.pub"
-```
-
-Copy only that public text to the Terraform workstation. Do not paste private keys into Terraform, user data, source control or RDP clipboard. The jump host's private key stays there. Independent creation of Rocky remains supported if you supply a suitable public key in advance. Changing an AWS key-pair definition does not reliably rotate an existing guest's authorized keys; rotate inside the guest or intentionally rebuild.
+Prepare the [SSH keys for your selected access method](remote-access.md#ssh-keys) before applying Rocky Linux.
 
 ## 2. Apply the network update
 
@@ -162,20 +145,7 @@ Each block affects only that root's state/resources. `enabled_servers` can selec
 
 ## 6. Connect and verify
 
-Use the jump's current public IPv4 for RDP (`mstsc /v:ADDRESS` on Windows), or bracket the IPv6 literal (`mstsc /v:[IPv6_ADDRESS]`). Your public source must match the trusted networking input; default empty CIDR lists intentionally block public jump deployment.
-
-Sign in as `labadmin` using the password you supplied. Windows 11 normally includes OpenSSH Client; verify `Get-Command ssh`. If absent, run `Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0` in elevated PowerShell. Marketplace Windows images are expected to enable RDP through Azure provisioning; verify the RDP service and Windows Firewall if a TCP check succeeds but login fails.
-
-From the jump host:
-
-```powershell
-Test-NetConnection 172.16.10.11 -Port 22
-Test-NetConnection 172.16.20.19 -Port 3389
-ssh labadmin@172.16.10.11
-mstsc /v:172.16.20.19
-```
-
-Repeat for all six internal addresses. Use the SSH key generated on the jump; the AWS Rocky default account is `rocky`, Azure uses `labadmin`. Confirm each OS version (`Get-ComputerInfo` or `cat /etc/rocky-release`). Test that a non-jump host cannot initiate internal SSH/RDP. Test HTTPS from the two internal networks to validate Azure platform default outbound access. Existing VMs may need stop/deallocate/start after a subnet outbound flag change.
+Follow the [remote-access connection and acceptance checks](remote-access.md).
 
 ## 7. Stop, start and inspect without destroying disks
 

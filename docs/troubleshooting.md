@@ -20,9 +20,7 @@ Stop at the first failed step. Capture the exact error with account IDs or sensi
 | Apply failed midway | Preserve state, inspect the exact error and cloud resources, fix the cause, and plan again. Do not delete state or start from a new clone. |
 | State lock conflict | Confirm whether another Terraform process/operator is active. Do not force-unlock an active operation. |
 | Internal host cannot browse | Check subnet default outbound is true, outbound NSGs, DNS and OS firewall. For existing VMs, stop/deallocate then start after changing the subnet flag. Test HTTPS, not ping. External has no default outbound path. |
-| Bastion login fails | Apply the jump-host stack, then check current public IPs, trusted administrator CIDRs, RDP service, credentials and OS firewall. See compute.md. |
-| Bastion cannot reach an internal host | Its NIC must use static private IP 172.16.0.10. Check the target subnet NSG and service. |
-| Ping fails but SSH works | ICMP is not allowed by the baseline; test the intended TCP port. |
+| SSH/RDP or VPN access fails | Follow the centralized [remote-access diagnostics](remote-access.md#verification-and-troubleshooting). |
 | AD domain join fails | Only SSH/RDP management is configured. Domain services require a separate explicit DNS/domain-port design. |
 | Destroy reports dependencies | Inspect later compute, NICs and manually added dependencies. Destroy dependent lab resources first, without removing unrelated infrastructure. |
 | Charges after closing the terminal | The networking root has no standing resource charges. Jump-host public IPv4 and retained disks can still incur charges. VMs must be deallocated to stop compute charges; retained disks still cost money. |

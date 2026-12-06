@@ -67,3 +67,7 @@ Sources: [Virtual Network pricing](https://azure.microsoft.com/en-us/pricing/det
 The public IP pricing page confirms IPv4 billing but renders the regional numeric rate dynamically; an exact North Central US rate was not independently retrieved during this check. Do not budget that address at zero. Use the regional calculator for its current rate. The `stop-release` workflow deletes the jump public IP resources; ordinary shutdown or deallocation does not release them.
 
 No managed NAT, load balancer, VPN gateway, managed bastion, peering, paid endpoint, flow-log destination or paid network-monitoring service is declared. This is a source/configuration and published-pricing check, not an audit of deployed resources or an account bill. VM and disk charges are separate.
+
+## Optional Linux VPN bastion
+
+The documented Linux bastion adds one VM using the Linux default size, a 32-GiB disk and a public IPv4 for the WireGuard endpoint. It is not part of the seven-host totals and is not automatically provisioned. Enabling the optional NSG/SG rules and static routes adds no standing network-resource fee; cross-cloud traffic, public IPv4, VM and storage are billable. Tailscale plan eligibility must be checked separately. See [remote access](remote-access.md).

@@ -42,3 +42,34 @@ run "reject_world_open_ipv6" {
   variables { admin_ipv6_cidrs = ["::/0"] }
   expect_failures = [var.admin_ipv6_cidrs]
 }
+
+run "remote_access_disabled_by_default" {
+  command = plan
+  assert {
+    condition     = length(azurerm_network_security_rule.wireguard) == 0 && length(azurerm_route_table.wireguard) == 0 && length(azurerm_network_security_rule.linux_bastion_internal) == 0
+    error_message = "Optional access and routes must stay disabled; address plan must match the cloud."
+  }
+}
+run "wireguard_site_routing" {
+  command = plan
+  variables {
+    enable_linux_bastion_access = true
+    wireguard_client_cidrs      = ["203.0.113.20/32"]
+    enable_site_to_site         = true
+
+  }
+  assert {
+    condition     = azurerm_route.aws[0].address_prefix == "172.17.0.0/16" && azurerm_route.aws[0].next_hop_in_ip_address == "172.16.0.11" && length(azurerm_subnet_route_table_association.wireguard) == 3 && azurerm_network_security_rule.wireguard[0].protocol == "Udp" && azurerm_network_security_rule.wireguard[0].destination_port_range == "51820" && azurerm_network_security_rule.wireguard[0].destination_address_prefix == "172.16.0.11/32" && azurerm_network_security_rule.site_management["internal-linux"].destination_port_range == "22" && toset(azurerm_network_security_rule.site_management["internal-linux"].source_address_prefixes) == toset(["172.17.0.10/32", "172.17.0.11/32"])
+    error_message = "Site routes and WireGuard rules must use the exact router, peer range and management ports."
+  }
+}
+run "reject_world_open_wireguard" {
+  command = plan
+  variables { wireguard_client_cidrs = ["0.0.0.0/0"] }
+  expect_failures = [var.wireguard_client_cidrs]
+}
+run "reject_site_without_router" {
+  command = plan
+  variables { enable_site_to_site = true }
+  expect_failures = [var.enable_site_to_site]
+}
