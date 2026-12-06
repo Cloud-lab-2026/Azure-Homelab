@@ -4,11 +4,11 @@ variables {
   subscription_id = "00000000-0000-0000-0000-000000000000"
   owner           = "test"
 }
-run "closed_management_and_private_subnets" {
+run "closed_management_and_internal_default_outbound" {
   command = plan
   assert {
-    condition     = length(azurerm_subnet.lab) == 3 && alltrue([for s in azurerm_subnet.lab : s.default_outbound_access_enabled == false])
-    error_message = "All three subnets must remain private without implicit outbound access."
+    condition     = length(azurerm_subnet.lab) == 3 && azurerm_subnet.lab["internal-linux"].default_outbound_access_enabled && azurerm_subnet.lab["internal-windows"].default_outbound_access_enabled && !azurerm_subnet.lab["external"].default_outbound_access_enabled
+    error_message = "Only the two internal subnets must opt into platform default outbound access."
   }
   assert {
     condition     = length(azurerm_network_security_rule.admin_bastion) == 0
@@ -35,4 +35,10 @@ run "reject_world_open_admin" {
   command = plan
   variables { admin_cidrs = ["0.0.0.0/0"] }
   expect_failures = [var.admin_cidrs]
+}
+
+run "reject_world_open_ipv6" {
+  command = plan
+  variables { admin_ipv6_cidrs = ["::/0"] }
+  expect_failures = [var.admin_ipv6_cidrs]
 }

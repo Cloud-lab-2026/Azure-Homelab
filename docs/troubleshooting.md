@@ -16,11 +16,11 @@ Stop at the first failed step. Capture the exact error with account IDs or sensi
 | Authentication expired | Run `az login`, select the lab subscription again and inspect `az account show`. |
 | Wrong cloud account | Match the Azure CLI tenant/subscription with `subscription_id` in the variable file. |
 | Permission denied creating resources | Ask the instructor to check sandbox role scope and policies against [prerequisites](prerequisites.md). Do not switch to production/root credentials. |
-| Quota or region restriction | Check network quotas and subscription policy. For future compute, check exact AMD size availability; price listings are not capacity guarantees. |
+| Quota or region restriction | Check network quotas and subscription policy. For compute, check exact AMD size availability; price listings are not capacity guarantees. |
 | Apply failed midway | Preserve state, inspect the exact error and cloud resources, fix the cause, and plan again. Do not delete state or start from a new clone. |
 | State lock conflict | Confirm whether another Terraform process/operator is active. Do not force-unlock an active operation. |
-| Private host cannot browse | Expected: this baseline has no NAT or general private-host internet path. An outbound allow rule is not sufficient. Do not enable paid resources implicitly to fix this. |
-| Bastion login fails | No bastion exists in the current build. Later arrange an explicit access path, then check trusted source, management service, credentials and OS firewall. |
+| Internal host cannot browse | Check subnet default outbound is true, outbound NSGs, DNS and OS firewall. For existing VMs, stop/deallocate then start after changing the subnet flag. Test HTTPS, not ping. External has no default outbound path. |
+| Bastion login fails | Apply the jump-host stack, then check current public IPs, trusted administrator CIDRs, RDP service, credentials and OS firewall. See compute.md. |
 | Bastion cannot reach an internal host | Its NIC must use static private IP 172.16.0.10. Check the target subnet NSG and service. |
 | Ping fails but SSH works | ICMP is not allowed by the baseline; test the intended TCP port. |
 | AD domain join fails | Only SSH/RDP management is configured. Domain services require a separate explicit DNS/domain-port design. |

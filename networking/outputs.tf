@@ -6,3 +6,13 @@ output "bastion_private_ip" {
   description = "Reserved by convention only; future bastion NIC must use this static IP."
   value       = "172.16.0.10"
 }
+
+output "compute_context" {
+  value = {
+    subscription_id         = var.subscription_id
+    location                = var.location
+    lab_name                = var.lab_name
+    tags                    = local.tags
+    admin_access_configured = length(var.admin_cidrs) + length(var.admin_ipv6_cidrs) > 0
+  }
+}

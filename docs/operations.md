@@ -2,6 +2,8 @@
 
 [Documentation index](README.md) · [Troubleshooting](troubleshooting.md)
 
+This page covers the **network stack**. For the seven VMs, independent compute states, stop/start and IP release, use [compute lifecycle](compute.md).
+
 ## Understand each command before running it
 
 These examples assume the shell is in `networking/`. Run sign-in/account verification from your OS setup guide first.
@@ -27,7 +29,7 @@ For a first deployment, inspect the plan for the new lab name, three expected CI
 Run `az account show --output table` to reconfirm the subscription. In Azure Portal open the resource group named by `terraform output -raw resource_group_name`:
 
 1. Confirm the VNet CIDR is `172.16.0.0/16` and exactly the three requested subnets exist.
-2. Inspect each subnet's NSG association and confirm default outbound access is disabled.
+2. Inspect subnet NSG associations; confirm default outbound is enabled for internal-linux and internal-windows, and disabled for external.
 3. Confirm there are no NAT Gateway associations or lab public IP resources.
 4. In each NSG, verify internet outbound allowance and the explicit VNet inbound deny; Linux permits port 22 from `172.16.0.10/32`, Windows permits port 3389 from it.
 5. In external, administrator rules should be absent if `admin_cidrs` is empty, otherwise restricted to the configured CIDRs and bastion destination IP.
@@ -45,12 +47,12 @@ Run `terraform plan` after inspection. An unchanged plan and correct console ass
 
 ## Connectivity checks after compute is added
 
-There are no hosts now, so these are future acceptance checks, not commands to run against imaginary IPs. Supply actual host IPs and keys from the future compute configuration. The baseline provides no workstation-to-bastion connection path; arrange that explicitly before attempting remote login. The public-IP tunnel example below applies only if such access is added later.
+When compute has been deployed, run these acceptance checks using its real outputs. Supply actual host IPs and keys from the selected compute stack. The jump-host compute stack provides the public access path subject to trusted administrator CIDRs.
 
-- General internet access from private hosts is not an acceptance criterion for this cost-minimal baseline. Only after an explicit connectivity addition, test Linux with `curl -I https://example.com` or Windows with `Test-NetConnection example.com -Port 443`.
+- From internal Linux, test `curl -I https://example.com`; from internal Windows, test `Test-NetConnection example.com -Port 443`. Verify both after deployment. Do not use ICMP ping as an internet test for default outbound access.
 - From the bastion, connect to internal Linux using `ssh USER@PRIVATE_IP`; verify login using the assigned key.
 - From a Windows bastion use `Test-NetConnection INTERNAL_WINDOWS_IP -Port 3389`, then test RDP with authorized credentials.
-- For a Linux bastion, an SSH tunnel can carry RDP. From your workstation run `ssh -N -L 127.0.0.1:13389:INTERNAL_WINDOWS_IP:3389 BASTION_USER@BASTION_PUBLIC_IP`, then connect the RDP client to `127.0.0.1:13389`. Use your real addresses and SSH key; keep the SSH session open. The explicit loopback bind avoids sharing the tunnel with other machines.
+- On the Windows jump host, use its SSH client to connect to Rocky and its RDP client to connect to the internal Windows Servers. See [compute lifecycle](compute.md) for key provisioning.
 - Verify a non-bastion host cannot initiate the same internal management connection. Test Windows-to-Linux SSH or Linux-to-Windows RDP and expect failure unless later exercises explicitly authorize them.
 - Confirm internal hosts have no public IPs. Test admin entry from an approved source; do not broaden rules to the whole internet to troubleshoot.
 
@@ -68,7 +70,7 @@ If an apply partially fails, preserve state, read the error and check cloud reso
 
 ## Upgrade from the original NAT-based build
 
-Use the original deployment state. Back it up securely, then run `terraform plan -out=remove-nat.tfplan` and `terraform show remove-nat.tfplan`. The plan should remove only the lab NAT/public IP resources and their associations (plus the internal NAT route on AWS). Review for unexpected replacements. Existing host internet sessions through NAT will stop working. Apply that saved plan only when ready for this connectivity change. Do not use `terraform state rm`: that would leave paid resources running. No live infrastructure was changed while preparing this update.
+Use the original deployment state. Back it up securely, then run `terraform plan -out=remove-nat.tfplan` and `terraform show remove-nat.tfplan`. The plan should remove any former lab NAT/public IP resources and their associations, and enable default outbound on the two internal subnets. Review for unexpected replacements. Existing NAT sessions will stop. If VMs already exist, stop/deallocate and restart them after changing the subnet flag for default outbound to take effect. Apply that saved plan only when ready for this connectivity change. Do not use `terraform state rm`: that would leave paid resources running. No live infrastructure was changed while preparing this update.
 
 ## Cleanup
 

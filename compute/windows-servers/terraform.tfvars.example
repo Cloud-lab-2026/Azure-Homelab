@@ -1,0 +1,2 @@
+# Read docs/compute.md before applying. Networking must be applied first.
+# Set TF_VAR_admin_password in your shell; never commit passwords.
