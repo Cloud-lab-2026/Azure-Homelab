@@ -87,3 +87,5 @@ The student walkthroughs use HTTPS: `https://github.com/Cloud-lab-2026/Azure-Hom
 See [validation record](docs/validation.md) for checks actually performed. Static Terraform validation does not verify subscription/account permissions, region capacity, or live connectivity. No cloud deployment is implied by this documentation.
 
 [Remote access guide](docs/remote-access.md): Windows jump host, optional Linux WireGuard/Tailscale access, and optional Azure–AWS WireGuard routing.
+
+New to AI-assisted coding? Follow the [student guide to local LLM code changes](docs/local-llm.md) for a small first exercise and a reviewed Terraform workflow.
