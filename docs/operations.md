@@ -30,7 +30,7 @@ Run `az account show --output table` to reconfirm the subscription. In Azure Por
 
 1. Confirm the VNet CIDR is `172.16.0.0/16` and exactly the three requested subnets exist.
 2. Inspect subnet NSG associations; confirm default outbound is enabled for internal-linux and internal-windows, and disabled for external.
-3. Confirm there are no NAT Gateway associations or lab public IP resources.
+3. Confirm there are no NAT Gateway associations or public IPs in the networking resource group. The separate jump-host group has public IPs only after compute deployment.
 4. In each NSG, verify internet outbound allowance and the explicit VNet inbound deny; Linux permits port 22 from `172.16.0.10/32`, Windows permits port 3389 from it.
 5. In external, administrator rules should be absent if `admin_cidrs` is empty, otherwise restricted to the configured CIDRs and bastion destination IP.
 
@@ -75,6 +75,6 @@ terraform apply destroy.tfplan
 terraform state list
 ```
 
-The saved destroy plan executes without another confirmation. Expect **Destroy complete!** and an empty state resource listing. In the console, confirm the lab subnets and network are gone; if migrating from the original build, confirm its NAT/public IP resources were also removed. Billing dashboards can lag; verify resources directly. A dependency error usually means a later NIC/VM or manually added resource still uses the network.
+The saved destroy plan executes without another confirmation. Expect successful completion and an empty state resource listing. In the console, confirm the lab subnets and network are gone. Billing dashboards can lag; verify resources directly. A dependency error usually means a later NIC/VM or manually added resource still uses the network.
 
 Remove obsolete binary plan files after reviewing the result. Preserve protected state backups according to your course policy. Never delete state before destroying resources; that does not delete cloud infrastructure and can orphan paid resources.

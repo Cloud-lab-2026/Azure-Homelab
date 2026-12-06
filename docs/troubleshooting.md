@@ -11,12 +11,12 @@ Stop at the first failed step. Capture the exact error with account IDs or sensi
 | Clone URL does not resolve | Use the GitHub URL in the README; check spelling, connectivity and repository access. |
 | Private Git clone denied | Authenticate to the Git host separately from the cloud. Check repository access and supported credential-helper/SSH setup. |
 | `terraform.tfvars` not read on Windows | Ensure Notepad did not save `terraform.tfvars.txt`; enable file-extension display. |
-| “No configuration files” | Change into the repository's `networking/` directory. |
+| “No configuration files” | Use the intended root: `networking/` or a `compute/` subfolder, or run `terraform -chdir=...` from the repository root. |
 | Input validation fails | Replace the subscription/account placeholder, use a valid owner and lab name, and supply valid IPv4 `/24`–`/32` admin CIDRs or leave the list empty. |
 | Authentication expired | Run `az login`, select the lab subscription again and inspect `az account show`. |
 | Wrong cloud account | Match the Azure CLI tenant/subscription with `subscription_id` in the variable file. |
 | Permission denied creating resources | Ask the instructor to check sandbox role scope and policies against [prerequisites](prerequisites.md). Do not switch to production/root credentials. |
-| Quota or region restriction | Check network quotas and subscription policy. For compute, check exact AMD size availability; price listings are not capacity guarantees. |
+| Quota or region restriction | Follow the quota request steps in [prerequisites](prerequisites.md): the complete lab needs 14 available vCPUs. Verify exact AMD size/AZ availability; quota is not capacity. |
 | Apply failed midway | Preserve state, inspect the exact error and cloud resources, fix the cause, and plan again. Do not delete state or start from a new clone. |
 | State lock conflict | Confirm whether another Terraform process/operator is active. Do not force-unlock an active operation. |
 | Internal host cannot browse | Check subnet default outbound is true, outbound NSGs, DNS and OS firewall. For existing VMs, stop/deallocate then start after changing the subnet flag. Test HTTPS, not ping. External has no default outbound path. |

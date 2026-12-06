@@ -39,7 +39,7 @@ Azure B-series uses CPU credits and reduces performance to baseline when deplete
 
 ## Control spending
 
-Set budget alerts before applying. For later compute, deallocate Azure VMs between sessions; merely closing SSH/RDP does not stop compute billing. Retained disks and any optional paid networking still cost money. Deploy only the hosts needed for each exercise. Destroy future compute first because its NICs depend on the subnets.
+Set budget alerts before applying. For compute, deallocate Azure VMs between sessions; merely closing SSH/RDP does not stop compute billing. Retained disks and any optional paid networking still cost money. Deploy only the hosts needed for each exercise. Destroy compute first because its NICs depend on the subnets.
 
 Local LLMs must preserve the AMD size and storage recommendations in [AGENTS.md](../AGENTS.md), and refresh this table when intentionally changing defaults or pricing assumptions.
 

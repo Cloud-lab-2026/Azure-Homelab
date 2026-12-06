@@ -15,6 +15,9 @@ The full Linux command sequence targets Ubuntu. Other distributions must use the
 | Git | Current supported release; downloads code and tracks changes | [Git downloads](https://git-scm.com/downloads) |
 | Terraform CLI | `>= 1.9.0, < 2.0.0`; installs providers and manages infrastructure | [HashiCorp install/downloads](https://developer.hashicorp.com/terraform/install) |
 | Azure CLI | Current supported release; authenticates to your cloud account | [Microsoft install guide](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) |
+| OpenSSH client | `ssh` and `ssh-keygen` for Linux administration and keys | Installed in the OS setup walkthrough |
+| RDP client | Windows Remote Desktop or Linux Remmina | Installed in the OS setup walkthrough |
+| Python | 3.9+ for stop/start/status helper | [Python downloads](https://www.python.org/downloads/) |
 | Text editor | Notepad or any editor that saves plain UTF-8 text | [Optional VS Code](https://code.visualstudio.com/download) |
 
 Use official downloads; avoid third-party repackaged installers. Terraform downloads its provider during `init`; no separate provider installer is needed.
@@ -96,3 +99,9 @@ Only perform security exercises against systems you own or have permission to te
 The original network role does not automatically cover VM deployment. See [compute preparation](compute.md) for compute permissions, Windows licensing, image availability/Marketplace terms, SSH keys, administrator CIDRs for both IP families, and Python for lifecycle commands. These are verified before deployment, not assumed from schema validation.
 
 Optional Linux bastion and cross-cloud management rules are disabled by default. See [remote access](remote-access.md) for the complete rule matrix and configuration; these options provision no Linux VM.
+
+## GitHub access before cloning
+
+Public repositories can be cloned without signing into GitHub. If the instructor keeps this repository private, first create/sign into your own GitHub account, accept the repository/organization invitation and confirm you can open the repository in your browser. Git credentials are separate from Azure/AWS credentials.
+
+On Windows, Git Credential Manager normally opens browser authentication. On Linux with no credential helper, HTTPS Git can prompt for a username and password: enter your GitHub username and a repository-authorized personal access token **as the password**, not your GitHub account password. Create a fine-grained token through GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, select the authorized resource owner and this repository, and request read access to repository contents for cloning; the organization may require approval. Use the school's approved method if tokens are restricted. Never put tokens in a clone URL, command history, Terraform or a plaintext credential store. See [GitHub authentication documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github).

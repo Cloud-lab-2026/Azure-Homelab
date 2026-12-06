@@ -27,11 +27,11 @@ Complete the [Windows setup](windows-setup.md) or [Linux setup](linux-setup.md).
 
 The optional cross-platform lifecycle helper needs **Python 3.9+**: [Windows installer](https://www.python.org/downloads/windows/) or Ubuntu `sudo apt-get install python3`. Verify `python --version` on Windows or `python3 --version` on Linux. Windows setup should add Python to PATH. These scripts call the same cloud CLI and Terraform used in setup; no extra Python packages are required.
 
-For public-key input, create an **RSA** key with `ssh-keygen -t rsa -b 3072 -f PATH_TO_NEW_KEY`. Choose a new filename and protect the private key; never overwrite an existing key. AWS Windows uses RSA to encrypt its generated Administrator password. Use separate keys for Windows password recovery and Rocky administration if desired. A key name in AWS is not the private key.
+For public-key input, create an **RSA** key with `ssh-keygen -t rsa -b 4096 -f PATH_TO_NEW_KEY`. Choose a new filename and protect the private key; never overwrite an existing key. AWS Windows uses RSA to encrypt its generated Administrator password. Use separate keys for Windows password recovery and Rocky administration if desired. A key name in AWS is not the private key.
 
 Prepare the [SSH keys for your selected access method](remote-access.md#ssh-keys) before applying Rocky Linux.
 
-## 2. Apply the network update
+## 2. Build or verify the network
 
 Configure trusted ranges in `networking/terraform.tfvars`, then:
 
@@ -42,7 +42,7 @@ terraform -chdir=networking show network.tfplan
 terraform -chdir=networking apply network.tfplan
 ```
 
-The saved plan executes without another confirmation. The update adds external IPv6 addressing/routing and trusted IPv6 RDP rules. It does not create the jump host or allocate its public IPs. Review changes carefully if an older network already exists. Never delete networking state to work around an update error.
+The saved plan executes without another confirmation. For a first build this creates networking; for an existing matching deployment it should show only intentional changes. It does not create the jump host or allocate its public IPs. Review changes carefully if an older network already exists. Never delete networking state to work around an update error.
 
 ## 3. Verify images before building
 
@@ -58,6 +58,14 @@ az vm image list --location northcentralus --publisher resf --offer rockylinux-x
 az vm image list --location northcentralus --publisher MicrosoftWindowsDesktop --offer windows-11 --sku win11-24h2-ent --all --output table
 az vm list-skus --location northcentralus --resource-type virtualMachines --size Standard_B2 --all --output table
 ```
+
+Inspect the selected image metadata before applying, for example:
+
+```text
+az vm image show --location northcentralus --urn resf:rockylinux-x86_64:9-base:latest --query "{Architecture:architecture,Generation:hyperVGeneration,DiskGiB:osDiskImage.sizeInGb,Plan:plan}" --output json
+```
+
+Repeat for each Windows image URN from the discovery output. The image minimum disk must fit 32 GiB for Rocky or 128 GiB for Windows. If it does not, stop and have the instructor approve a compatible image or a documented disk-size/cost change. Do not assume Terraform can shrink an image.
 
 Confirm x64 architecture, image generation/security features and size availability for your subscription. Windows 11 uses Secure Boot and vTPM. The documented defaults must not be replaced silently if unavailable. Rocky uses the RESF Community Edition (no paid support subscription) and its Marketplace purchase-plan metadata. Inspect its terms and software price before accepting:
 
@@ -80,7 +88,6 @@ PowerShell examples:
 Copy-Item compute/windows-servers/terraform.tfvars.example compute/windows-servers/terraform.tfvars
 Copy-Item compute/rocky-linux/terraform.tfvars.example compute/rocky-linux/terraform.tfvars
 Copy-Item compute/jump-host/terraform.tfvars.example compute/jump-host/terraform.tfvars
-$env:TF_VAR_ssh_public_key = (Get-Content "$HOME\.ssh\lab-key.pub" -Raw).Trim()
 ```
 
 Bash equivalents:
@@ -89,10 +96,9 @@ Bash equivalents:
 cp compute/windows-servers/terraform.tfvars.example compute/windows-servers/terraform.tfvars
 cp compute/rocky-linux/terraform.tfvars.example compute/rocky-linux/terraform.tfvars
 cp compute/jump-host/terraform.tfvars.example compute/jump-host/terraform.tfvars
-export TF_VAR_ssh_public_key="$(cat "$HOME/.ssh/lab-key.pub")"
 ```
 
-Substitute your actual public-key path. For Rocky, use the public key whose private half will be used on the jump host. Terraform ignores an environment variable if that root has no matching declared variable. The files and environment values are local; `git check-ignore` should confirm variable files are excluded.
+Put `ssh_public_key = "ssh-rsa ..."` into each applicable stack's ignored `terraform.tfvars`, using the complete **public** key line, not a filename. Follow [first-build key preparation](first-build.md#prepare-compute-inputs) to use the workstation recovery public key for AWS Windows stacks and the jump-host SSH public key for Rocky. Keep keys scoped per stack; a single global `TF_VAR_ssh_public_key` can unintentionally change AWS Windows recovery key definitions when switching stacks. Never put the private key in Terraform. Use `git check-ignore` to confirm these files are excluded.
 
 For Windows stacks supply the password without putting it into command history:
 
@@ -107,11 +113,11 @@ printf '\n'
 export TF_VAR_admin_password
 ```
 
-Use a strong Azure-compatible password. The default username is `labadmin`. These values are marked sensitive in Terraform, but **the password is still in local state and saved plans**. Protect those files. Keep the same password available for later plans, including IP-release operations. After a session use `Remove-Item Env:TF_VAR_admin_password` in PowerShell or `unset TF_VAR_admin_password` in Bash. For jump, verify licensing then edit `windows_client_license_confirmed = true`; no license purchase is performed automatically.
+Use a unique password of 12–123 characters with at least three of uppercase, lowercase, digits and symbols; avoid the username/common passwords. Store it in your password manager. The default username is `labadmin`. These values are marked sensitive in Terraform, but **the password is still in local state and saved plans**. Protect those files. Keep the same password available for later plans, including IP-release operations. Pin image versions for class so a newer image does not turn an IP-only plan into a VM replacement. After a session use `Remove-Item Env:TF_VAR_admin_password` in PowerShell or `unset TF_VAR_admin_password` in Bash. For jump, verify licensing then edit `windows_client_license_confirmed = true`; no license purchase is performed automatically.
 
 ## 5. Build each group separately
 
-Run any desired block, after networking. Review each plan before its apply; applying a saved plan executes immediately.
+For the first complete build, run the **external jump host** block first, then prepare its Rocky public key, then run the Windows Server and Rocky blocks. After that initial setup, groups can be managed independently. Review each plan before its apply; applying a saved plan executes immediately.
 
 **Windows Server group:**
 
