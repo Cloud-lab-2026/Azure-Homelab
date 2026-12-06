@@ -33,7 +33,7 @@ internal Linux/Windows -> Azure platform default outbound -> internet
 external -> default outbound disabled
 ```
 
-No NAT Gateway or public IP resource is created. Internal subnets explicitly enable platform default outbound access; external remains disabled. The jump-host NIC uses private IP `172.16.0.10`; the compute root allocates this address when applied. The jump-host compute stack supplies public IPv4/IPv6 for trusted RDP. Default outbound access is an intentional lab cost choice; it is not a fixed-egress production design.
+The networking root creates no NAT Gateway or public IP resource. Internal subnets explicitly enable platform default outbound access; external remains disabled. The jump-host NIC uses private IP `172.16.0.10`; the compute root allocates this address when applied. The jump-host compute stack supplies public IPv4/IPv6 for trusted RDP. Default outbound access is an intentional lab cost choice; it is not a fixed-egress production design.
 
 ## Security rules
 
@@ -76,8 +76,8 @@ Both cloud networks use the same `/16`; connecting them or multiple identical st
 
 ## Platform outbound access limitations
 
-This lab opts into default outbound on internal subnets only. Microsoft still supports nonprivate subnet opt-in for new VNets. The platform owns the egress IP and may change it; inbound sessions to internal VMs are not enabled. ICMP/fragmented traffic and some VM configurations have limitations. Use ordinary single-NIC VMs and verify HTTPS from each OS. This is not a guarantee of unlimited free data transfer. If changing an existing VM's subnet setting, stop/deallocate then start the VM. No live VM operations were performed for this change.
+This lab opts into default outbound on internal subnets only. Microsoft still supports nonprivate subnet opt-in for new VNets. The platform owns the egress IP and may change it; inbound sessions to internal VMs are not enabled. ICMP/fragmented traffic and some VM configurations have limitations. Use ordinary single-NIC VMs and verify HTTPS from each OS. This is not a guarantee of unlimited free data transfer. If changing an existing VM's subnet setting, stop/deallocate then start the VM.
 
-Source: [Microsoft default outbound access documentation](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access), checked December 6, 2026. This corrects the earlier assumption that new deployments could not opt in.
+Source: [Microsoft default outbound access documentation](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access), checked December 6, 2026.
 
 Only external has an IPv6 subnet. Trusted administrator IPv6 prefixes use a separate RDP rule; the internal management paths remain IPv4. See [compute lifecycle](compute.md) for the concrete hosts and addresses.

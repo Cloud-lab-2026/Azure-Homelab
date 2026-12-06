@@ -1,6 +1,6 @@
 # Independent compute stacks
 
-[Documentation index](README.md) · [Network architecture](architecture.md) · [Pricing](pricing.md)
+[Documentation index](README.md) · [Required 14-vCPU quota and request steps](prerequisites.md#4-request-azure-b-series-vcpu-quota-before-deploying-compute) · [Network architecture](architecture.md) · [Pricing](pricing.md)
 
 ## What each stack creates
 
@@ -26,7 +26,7 @@ Each compute root reads `../../networking/terraform.tfstate` through `terraform_
 - Azure gives the jump NIC a private IPv6 from `fd00:172:16::/64` and maps it to a Standard public IPv6 resource. The VNet also has `fd00:172:16::/48`.
 - The jump host's IPv4/IPv6 must not be treated as stable addresses across a release/recreate. Connecting over IPv6 also requires an IPv6-capable administrator connection and a matching trusted IPv6 prefix.
 
-The public IPs requested for the jump host are an explicit exception to the earlier no-public-IP cost baseline. NAT remains absent. A Windows desktop license is distinct from VM capacity: verify your Azure Windows 11 licensing or dev/test eligibility, then set `windows_client_license_confirmed = true`. The default false intentionally blocks deployment until you do so.
+The jump-host compute stack provides public IPv4 and IPv6. No NAT Gateway is provisioned. A Windows desktop license is distinct from VM capacity: verify your Azure Windows 11 licensing or dev/test eligibility, then set `windows_client_license_confirmed = true`. The default false intentionally blocks deployment until you do so.
 
 ## 1. Prepare tools and credentials
 

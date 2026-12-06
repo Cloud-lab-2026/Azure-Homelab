@@ -2,7 +2,7 @@
 
 A new, reproducible cloud lab for college security students in **North Central US (`northcentralus`)**. This repository creates its own network from scratch. It does not require an existing VNet/VPC, subnet, gateway, VM, or Terraform state backend.
 
-**Current build: network plus three independent compute stacks.** Optional compute creates three Windows Servers (2019/2022/2025), three Rocky Linux 9 servers, and one external Windows 11 Enterprise jump host. Internal hosts have private IPv4 only; the jump has public IPv4 and IPv6. No NAT Gateway is provisioned. The jump's public addresses are the explicitly requested exception to the network-only no-public-IP baseline.
+**Current build: network plus three independent compute stacks.** Optional compute creates three Windows Servers (2019/2022/2025), three Rocky Linux 9 servers, and one external Windows 11 Enterprise jump host. Internal hosts have private IPv4 only; the jump has public IPv4 and IPv6. No NAT Gateway is provisioned. Public addresses belong to the jump-host compute stack.
 
 **[Build / destroy / stop / start instructions](docs/compute.md)** include separate commands for each group and public-IP release behavior.
 
@@ -30,7 +30,7 @@ Internal Linux and Windows subnets opt into Azure platform default outbound acce
 
 The internal subnets are nonprivate in Azure’s outbound-access terminology, while their VMs retain private NIC addresses. External keeps default outbound access disabled. Jump-host rules reference `172.16.0.10`; the jump-host stack adds public IPv4/IPv6 for trusted RDP access. Managed Azure Bastion is not used.
 
-**Cost priority:** no managed NAT or managed bastion. Public addresses are allocated only by the requested jump-host stack. The empty-network baseline is estimated at **$0/month** for the resources it provisions, before usage or account-specific services. Use only the VMs needed for an exercise and stop/deallocate them afterward. See [pricing assumptions](docs/pricing.md).
+**Cost priority:** no managed NAT or managed bastion. Public addresses are allocated only by the requested jump-host stack. The empty-network baseline is estimated at **$0/month** for the resources it provisions, before usage or account-specific services. Use only the VMs needed for an exercise and stop/deallocate them afterward. Jump-host public IPv4 and internet transfer can be billable; public IPv6 addresses are free. See the [network cost verification](docs/pricing.md#network-cost-verification--december-6-2026).
 
 Default outbound uses Microsoft-managed, changeable egress IPs and does not enable inbound access. There is no additional NAT/public-IP resource charge, but outbound bandwidth can be billed. See [connectivity details](docs/architecture.md).
 
