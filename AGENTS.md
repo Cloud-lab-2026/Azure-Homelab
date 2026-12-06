@@ -9,10 +9,14 @@ This is a new Azure student security lab. Create only explicitly requested resou
 - Linux bastion and Linux servers: **`Standard_B2als_v2`**, AMD x86-64, 2 vCPU, 4 GiB RAM, **32 GiB** OS disk.
 - Windows Server and Windows jump host: **`Standard_B2as_v2`**, AMD x86-64, 2 vCPU, 8 GiB RAM, **128 GiB** OS disk.
 - Storage: **`StandardSSD_LRS`**. No extra data disks by default. Use 64 GiB Linux only when the exercise justifies it.
-- No implicit outbound access; use the configured NAT Gateway. Bastion private IP must be `172.16.0.10`. Subnet NSGs provide baseline filtering.
-- All zones have outbound internet; internal hosts receive no public IP. Management into Linux/Windows is only from the bastion on TCP 22/3389 respectively. Do not open management to `0.0.0.0/0`.
+- Keep Azure subnets private; no NAT Gateway, public IP or implicit outbound fallback. Bastion rules reference `172.16.0.10`. Subnet NSGs provide baseline filtering.
+- Security rules permit outbound traffic, but private hosts have no general internet path. Do not claim security-group/NSG egress alone provides internet connectivity. Management into Linux/Windows is only from the bastion on TCP 22/3389 respectively. Do not open management to `0.0.0.0/0`.
 - Default admin CIDRs are empty. Ask for real trusted CIDRs or leave disabled; never treat documentation example IPs as real inputs.
 - Check regional SKU availability and quota before applying compute. Explain a necessary substitution and cost; do not silently change agreed defaults.
+
+## Cost policy
+
+Minimize recurring costs. Do not add managed NAT, public IPs, managed bastion/VPN, paid endpoints, paid logging/security services, extra disks, or always-on compute by default. Preserve the agreed AMD VM and disk recommendations; deploy only the hosts needed for an exercise, and stop/deallocate them between sessions. Explain and cost any connectivity addition before implementation. No general private-host internet access is promised by this baseline.
 
 ## Workflow and documentation
 

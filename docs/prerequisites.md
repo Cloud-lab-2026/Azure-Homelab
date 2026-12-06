@@ -27,7 +27,7 @@ In [Azure Portal](https://portal.azure.com/), open **Subscriptions**, select the
 
 An existing resource-group-only grant is insufficient because Terraform creates a new group. Ask the instructor to adjust the sandbox scope rather than broadening access to production. AzureRM may register required resource providers during setup. The setup guides explicitly register `Microsoft.Network`.
 
-Set a budget alert under **Cost Management → Budgets** for the lab subscription before applying. Budget alerts notify; they do not automatically stop spending. Check that your student subscription permits NAT Gateway and public IP resources in North Central US.
+Set a budget alert under **Cost Management → Budgets** for the lab subscription before applying. Budget alerts notify; they do not automatically stop spending. Check that your student subscription permits the network resources in North Central US. NAT Gateway and public IP resources are not required by this baseline.
 
 ## 4. Obtain these values
 

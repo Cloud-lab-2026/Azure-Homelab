@@ -4,11 +4,11 @@ variables {
   subscription_id = "00000000-0000-0000-0000-000000000000"
   owner           = "test"
 }
-run "closed_management_and_explicit_egress" {
+run "closed_management_and_private_subnets" {
   command = plan
   assert {
-    condition     = length(azurerm_subnet.lab) == 3 && length(azurerm_subnet_nat_gateway_association.lab) == 3 && alltrue([for s in azurerm_subnet.lab : s.default_outbound_access_enabled == false])
-    error_message = "Every subnet must use explicit NAT, with no implicit outbound access."
+    condition     = length(azurerm_subnet.lab) == 3 && alltrue([for s in azurerm_subnet.lab : s.default_outbound_access_enabled == false])
+    error_message = "All three subnets must remain private without implicit outbound access."
   }
   assert {
     condition     = length(azurerm_network_security_rule.admin_bastion) == 0

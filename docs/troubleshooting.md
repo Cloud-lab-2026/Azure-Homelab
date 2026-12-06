@@ -16,16 +16,16 @@ Stop at the first failed step. Capture the exact error with account IDs or sensi
 | Authentication expired | Run `az login`, select the lab subscription again and inspect `az account show`. |
 | Wrong cloud account | Match the Azure CLI tenant/subscription with `subscription_id` in the variable file. |
 | Permission denied creating resources | Ask the instructor to check sandbox role scope and policies against [prerequisites](prerequisites.md). Do not switch to production/root credentials. |
-| Quota or region restriction | Check public-IP/NAT quotas and subscription policy. For future compute, check exact AMD size availability; price listings are not capacity guarantees. |
+| Quota or region restriction | Check network quotas and subscription policy. For future compute, check exact AMD size availability; price listings are not capacity guarantees. |
 | Apply failed midway | Preserve state, inspect the exact error and cloud resources, fix the cause, and plan again. Do not delete state or start from a new clone. |
 | State lock conflict | Confirm whether another Terraform process/operator is active. Do not force-unlock an active operation. |
-| NAT exists but host cannot browse | Verify NAT public-IP/subnet associations, NSG egress, host DNS and OS firewall. |
-| Bastion login fails | No bastion exists in the current build. Later check trusted public CIDR, bastion public IP, management service, key/password and OS firewall. |
+| Private host cannot browse | Expected: this baseline has no NAT or general private-host internet path. An outbound allow rule is not sufficient. Do not enable paid resources implicitly to fix this. |
+| Bastion login fails | No bastion exists in the current build. Later arrange an explicit access path, then check trusted source, management service, credentials and OS firewall. |
 | Bastion cannot reach an internal host | Its NIC must use static private IP 172.16.0.10. Check the target subnet NSG and service. |
 | Ping fails but SSH works | ICMP is not allowed by the baseline; test the intended TCP port. |
 | AD domain join fails | Only SSH/RDP management is configured. Domain services require a separate explicit DNS/domain-port design. |
 | Destroy reports dependencies | Inspect later compute, NICs and manually added dependencies. Destroy dependent lab resources first, without removing unrelated infrastructure. |
-| Charges after closing the terminal | NAT and public IPs remain provisioned until destroyed. Later VMs must be deallocated to stop compute charges; retained disks still cost money. |
+| Charges after closing the terminal | The new network baseline has no NAT/public IP costs. Resources from an older deployment keep billing until actually removed. Later VMs must be deallocated to stop compute charges; retained disks still cost money. |
 
 ## Useful read-only checks
 

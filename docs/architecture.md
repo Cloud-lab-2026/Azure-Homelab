@@ -18,7 +18,7 @@ All other address ranges remain unallocated. The subnet names are labels; they d
 ## Traffic paths
 
 ```text
-Trusted admin public IP/32
+Trusted admin (future access path required)
           |
           | SSH or RDP, only to the bastion
           v
@@ -29,10 +29,10 @@ external subnet: future bastion
 internal-linux         internal-windows
 
 Outbound internet:
-all three subnets -> Azure NAT Gateway -> internet
+all three subnets -> no general internet egress in this baseline
 ```
 
-The NAT public IP supports outbound connections and replies, not inbound administration. A later bastion deployment needs its own public IP and must use static private IP `172.16.0.10`, which the network rules reference. This address is reserved by convention; this build creates no NIC to reserve it in Azure. Azure system routes provide internet routing; no custom route table is necessary for this design. Explicit NAT is associated with each subnet, while default outbound access is disabled.
+No NAT Gateway or public IP is created. Default outbound access remains disabled, so the system internet route alone does not provide general internet connectivity. The future bastion must use private IP `172.16.0.10`; this address is reserved by convention, not an existing NIC. A remote access path and any internet access must be designed separately, with their costs stated. Do not enable legacy implicit outbound access as a free-connectivity workaround.
 
 ## Security rules
 
@@ -41,18 +41,18 @@ The NAT public IP supports outbound connections and replies, not inbound adminis
 | `admin_cidrs` | Future bastion | TCP 22 and TCP 3389 |
 | Future bastion | internal-linux | TCP 22 |
 | Future bastion | internal-windows | TCP 3389 |
-| Any lab role | Internet | Outbound IPv4 traffic |
+| Any lab role | Internet | Security rules allow outbound traffic; no private-host egress path is provisioned |
 | Other hosts/subnets | Internal hosts | No additional inbound allowance |
 
 Rules are stateful: replies to permitted connections do not need separate inbound ephemeral-port rules. A per-subnet NSG explicitly overrides Azure’s default VNet inbound allow. Approved management rules have higher priority. Azure platform defaults, including the load-balancer service-tag rule, remain; this is not an application firewall.
 
-`admin_cidrs = []` creates no inbound administrator rule. Populate it only with trusted public ranges. Both management ports are prepared so either a Linux or Windows jump host can be selected; later compute should run only the intended service and can narrow the unused port. No internal public IPs or internet-originating management rules are planned.
+`admin_cidrs = []` creates no inbound administrator rule. Populate it only with trusted public ranges. Both management ports are prepared so either a Linux or Windows jump host can be selected; later compute should run only the intended service and can narrow the unused port. No internal public IPs or direct internet-originating management access to internal hosts are planned.
 
 DNS and OS firewall configuration still matter. An AD exercise needs explicitly designed DNS, Kerberos, LDAP, SMB and other domain traffic; this baseline does not yet enable domain joining. ICMP is not opened, so failed ping is not proof that SSH/RDP routing is broken.
 
 ## Which security controls belong here?
 
-Subnet NSGs, NAT and the VNet belong in `networking/`. Application-specific rules can be added deliberately during a compute exercise. If NIC NSGs are added later, traffic must pass both the subnet and NIC controls; a NIC allow cannot override a subnet deny.
+Subnet NSGs and the VNet belong in `networking/`. Application-specific rules can be added deliberately during a compute exercise. If NIC NSGs are added later, traffic must pass both the subnet and NIC controls; a NIC allow cannot override a subnet deny.
 
 ## Future compute integration
 

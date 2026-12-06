@@ -33,12 +33,18 @@ Query the API with `armRegionName eq 'northcentralus'`, `serviceName eq 'Virtual
 
 ## Costs not included
 
-The network-only configuration creates billable infrastructure immediately: **one NAT Gateway and one public IP**. Gateway runtime and processing/data charges are excluded from the VM estimates. A future bastion also needs its own public IP. Internet egress, snapshots, backups, paid OS images, monitoring/log ingestion, managed security services and taxes are additional. Do not interpret the VM total as the full deployed lab total.
+The default empty-network build has an estimated **$0/month baseline resource charge**, excluding usage and account-specific policies. It creates no NAT Gateway, public IP, VM, disk, VPN, paid endpoint, or managed bastion. The earlier VM/storage estimates are optional future compute recommendations, not resources deployed now. Internet access and remote entry are not included. Additional traffic, snapshots, backups, paid OS images, logging/security services and taxes can add costs when workloads are introduced.
 
 Azure B-series uses CPU credits and reduces performance to baseline when depleted. These sizes suit intermittent teaching exercises, not sustained heavy analysis or a large SIEM.
 
 ## Control spending
 
-Set budget alerts before applying. For later compute, deallocate Azure VMs between sessions; merely closing SSH/RDP does not stop compute billing. Disks and networking can still cost money. Destroy the lab network when no longer needed and verify that NAT and public IP resources are gone. Destroy future compute first because its NICs depend on the subnets.
+Set budget alerts before applying. For later compute, deallocate Azure VMs between sessions; merely closing SSH/RDP does not stop compute billing. Retained disks and any optional paid networking still cost money. Deploy only the hosts needed for each exercise. When upgrading an older deployment, verify that its NAT and public IP resources were actually deleted. Destroy future compute first because its NICs depend on the subnets.
 
 Local LLMs must preserve the AMD size and storage recommendations in [AGENTS.md](../AGENTS.md), and refresh this table when intentionally changing defaults or pricing assumptions.
+
+## Cost-minimal network revision — December 6, 2026
+
+The no-NAT/no-public-IP baseline supersedes the earlier all-subnet internet-access design. Outbound security rules are permissions, not an internet service. Keep the agreed AMD sizes and standard SSD recommendations when compute is requested; do not launch all recommended hosts automatically.
+
+[Azure Virtual Network pricing](https://azure.microsoft.com/en-us/pricing/details/virtual-network/) and [Azure outbound connectivity](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access).
