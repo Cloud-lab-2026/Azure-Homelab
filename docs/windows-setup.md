@@ -145,3 +145,13 @@ terraform show destroy.tfplan
 Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. Closing your terminal does not remove resources. See [cleanup and state handling](operations.md).
 
 To update code later, return to the repository root, run `git status`, and then `git pull --ff-only`. Preserve local changes and `networking` state. Run `terraform init` and review a fresh plan after pulling.
+
+## Expected Azure resource group
+
+The networking apply creates `rg-<lab_name>` automatically (default: `rg-security-lab`) before creating the VNet and NSGs. No manual resource-group creation command is needed. After applying, from the repository root, check its name:
+
+```text
+terraform -chdir=networking output -raw resource_group_name
+```
+
+Find that group under **Azure Portal → Resource groups** in the selected lab subscription. The [compute stacks](compute.md) each create a separate group when applied; see the [complete resource-group inventory](architecture.md#resource-groups-created-automatically).

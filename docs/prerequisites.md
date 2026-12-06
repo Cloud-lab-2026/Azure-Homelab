@@ -25,6 +25,8 @@ For a school-managed lab, obtain a dedicated subscription or explicit sandbox ac
 
 In [Azure Portal](https://portal.azure.com/), open **Subscriptions**, select the lab subscription, and record its subscription ID and tenant. Subscription-level **Contributor** access is a practical starting role for this new-resource-group lab; an instructor may grant a narrower custom role. You need resource-group creation, Network resource management, and provider registration rights. This does not require Owner or role-assignment permissions.
 
+Terraform creates `rg-<lab_name>` for networking and a separate `rg-<lab_name>-<stack>` for each compute stack you apply. You do not need to create a resource group in the portal first. See the [resource-group inventory](architecture.md#resource-groups-created-automatically).
+
 An existing resource-group-only grant is insufficient because Terraform creates a new group. Ask the instructor to adjust the sandbox scope rather than broadening access to production. AzureRM may register required resource providers during setup. The setup guides explicitly register `Microsoft.Network`.
 
 Set a budget alert under **Cost Management → Budgets** for the lab subscription before applying. Budget alerts notify; they do not automatically stop spending. Check that your student subscription permits the network resources in North Central US. The networking root needs no NAT Gateway or public IP; the jump-host compute root provisions public IPv4 and IPv6.

@@ -16,6 +16,21 @@ A new, reproducible cloud lab for college security students in **North Central U
 
 **[Full documentation index](docs/README.md)** · [Price estimates](docs/pricing.md) · [Troubleshooting](docs/troubleshooting.md) · [Local LLM instructions](AGENTS.md)
 
+## Resource groups created automatically
+
+Terraform creates the required resource groups; **do not create them manually before deployment**. A new Azure subscription/sandbox with the permissions in [prerequisites](docs/prerequisites.md) is sufficient. The default `lab_name` is `security-lab`.
+
+| Terraform root | Resource group with the default lab name | Contents |
+|---|---|---|
+| `networking/` | `rg-security-lab` | VNet, subnets, NSGs and optional routing resources |
+| `compute/windows-servers/` | `rg-security-lab-windows-servers` | Three Windows Server VMs and their NICs/disks |
+| `compute/rocky-linux/` | `rg-security-lab-rocky-linux` | Three Rocky Linux VMs and their NICs/disks |
+| `compute/jump-host/` | `rg-security-lab-jump-host` | Windows 11 jump host, NIC, disk and public IPs |
+
+Names follow `rg-<lab_name>` for networking and `rg-<lab_name>-<stack>` for compute. All use the network's region, `northcentralus` by default. Applying only networking creates only its resource group; each compute group's resource group is created when that stack is applied. Terraform orders resource-group creation before its dependent resources automatically.
+
+Build networking first, then the required compute stacks. Each stack owns its resource group in its own state. Destroy compute stacks before networking; do not put unrelated resources into these lab groups or manually delete the groups as a shortcut. The optional Linux VPN bastion is not provisioned by these roots and has no automatically created resource group here.
+
 ## Network plan
 
 | Network / subnet | Address range | Purpose |

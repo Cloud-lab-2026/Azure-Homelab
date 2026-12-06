@@ -2,6 +2,8 @@
 
 [Documentation index](README.md) · [Required 14-vCPU quota and request steps](prerequisites.md#4-request-azure-b-series-vcpu-quota-before-deploying-compute) · [Network architecture](architecture.md) · [Pricing](pricing.md)
 
+Each stack creates its own Azure resource group automatically. See the [resource-group inventory](architecture.md#resource-groups-created-automatically) for exact names and ownership; no manual group creation is required.
+
 ## What each stack creates
 
 | Terraform root | Machines | Network | Default size / OS disk |
