@@ -33,7 +33,7 @@ Set a budget alert under **Cost Management → Budgets** for the lab subscriptio
 
 | Value | Where it comes from |
 |---|---|
-| Repository clone URL | Instructor after publication; `REPLACE_WITH_AZURE_REPOSITORY_CLONE_URL` is deliberately not a real URL |
+| Repository clone URL | `https://github.com/Cloud-lab-2026/Azure-Homelab.git` (HTTPS); see the README for the SSH alternative |
 | Cloud account ID | Subscription UUID from Azure Portal / `az account show` |
 | `owner` | Your student/team identifier |
 | `lab_name` | Unique label, 3–24 lowercase letters/digits/hyphens, starting with a letter |
